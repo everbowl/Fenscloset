@@ -11,8 +11,6 @@ const CODE_DIRS = ["src", "prisma", "scripts"];
 const CODE_FILES = ["next.config.ts"];
 /** Set by the platform or the test harness, never by the owner: not for the table. */
 const PLATFORM_OR_TEST = [/^MOCK_/, /^NEXT_/, /^RAILWAY_/, /^SEED_FORCE$/, /^CI$/, /^PW_/, /^TEST_DATABASE_URL$/];
-/** Read today, removed by security item 3 (the dev sign-in path): accepted either way until that lands, then delete this line. */
-const RETIRING = [/^DEV_MODE$/, /^DEV_ADMIN_EMAIL$/];
 
 function walk(dir: string, out: string[] = []): string[] {
   for (const name of readdirSync(dir)) {
@@ -43,7 +41,7 @@ function namesInReadmeTable(): Set<string> {
   return names;
 }
 
-const isPlatformOrTest = (n: string) => [...PLATFORM_OR_TEST, ...RETIRING].some((re) => re.test(n));
+const isPlatformOrTest = (n: string) => PLATFORM_OR_TEST.some((re) => re.test(n));
 /** A README entry may name a family with a trailing star: `GOOGLE_VERTEX_*` covers every GOOGLE_VERTEX_ name. */
 const coveredByReadme = (n: string, table: Set<string>) => table.has(n) || [...table].some((t) => t.endsWith("*") && n.startsWith(t.slice(0, -1)));
 
@@ -67,7 +65,7 @@ describe("variables the code reads are documented by name (security item 12)", (
   });
 
   it("nothing documented is dead: every name in .env.example is read somewhere", () => {
-    const dead = [...example].filter((n) => !code.has(n) && !RETIRING.some((re) => re.test(n))).sort();
+    const dead = [...example].filter((n) => !code.has(n)).sort();
     expect(dead).toEqual([]);
   });
 });
