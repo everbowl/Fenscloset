@@ -43,7 +43,7 @@ describe("the guarded fetch keeps the server off private networks (security item
     await expect(assertPublicUrl(new URL("ftp://shop.example/"), resolveTo([PUBLIC]))).rejects.toBeInstanceOf(UnsafeUrlError);
     await expect(assertPublicUrl(new URL("http://shop.example:8080/"), resolveTo([PUBLIC]))).rejects.toBeInstanceOf(UnsafeUrlError);
     await expect(assertPublicUrl(new URL("https://shop.example:8443/"), resolveTo([PUBLIC]))).rejects.toBeInstanceOf(UnsafeUrlError);
-    await expect(assertPublicUrl(new URL("https://user:pw@shop.example/"), resolveTo([PUBLIC]))).rejects.toBeInstanceOf(UnsafeUrlError);
+    await expect(assertPublicUrl(new URL("https://user:pw@shop.example.test/"), resolveTo([PUBLIC]))).rejects.toBeInstanceOf(UnsafeUrlError);
     await expect(assertPublicUrl(new URL("https://shop.example:443/"), resolveTo([PUBLIC]))).resolves.toEqual([PUBLIC]); // the parser drops the default port
     await expect(assertPublicUrl(new URL("http://shop.example:80/"), resolveTo([PUBLIC]))).resolves.toEqual([PUBLIC]);
   });
