@@ -1,5 +1,5 @@
 import { execSync } from "node:child_process";
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { FIXTURE_ADMIN_EMAIL, FIXTURE_ADMIN_PASSWORD } from "../tests/fixtures/people-data";
 
 export const E2E_DB = "postgresql://postgres@localhost:5433/fenscloset_e2e";
@@ -18,11 +18,25 @@ export function resetAndSeed(opts: { adminReady?: boolean } = {}) {
 
 export async function loginAs(page: Page, email: string, password: string) {
   await page.goto("/login");
-  await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password").fill(password);
+  await fillSure(page.getByLabel("Email"), email);
+  await fillSure(page.getByLabel("Password"), password);
   await page.getByRole("button", { name: "Sign in" }).click();
   await page.waitForURL(/\/(today|change-password)$/);
   await settle(page);
+}
+
+/**
+ * Fill a field and make sure the value took. WebKit now and then drops a fill into a controlled input (the sign-in page's
+ * Email field came up empty once on 30 Nov 2026 and the form was submitted blank), so the harness reads the field back and
+ * fills again, three times at most. The error never carries the value: a password may be in it.
+ */
+export async function fillSure(field: Locator, value: string) {
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    await field.fill(value);
+    if ((await field.inputValue()) === value) return;
+    await field.page().waitForTimeout(150);
+  }
+  throw new Error("a field did not take its value after three fills");
 }
 
 /**
