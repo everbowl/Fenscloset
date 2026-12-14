@@ -1,10 +1,10 @@
 "use client";
 
-import { useState, type InputHTMLAttributes } from "react";
+import { useState, type ComponentProps } from "react";
 import { Input } from "./input";
 
 /** An underline password field with a Show / Hide pill, so nobody types a new password blind. */
-export function PasswordInput({ className, ...props }: InputHTMLAttributes<HTMLInputElement>) {
+export function PasswordInput({ className, ...props }: ComponentProps<"input">) {
   const [shown, setShown] = useState(false);
   return (
     <div className="relative">
