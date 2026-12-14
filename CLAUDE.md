@@ -34,6 +34,7 @@ pasted into a chat. Claim work in `docs/SESSIONS.md` before starting it.
 - Keys live only in Railway variables. Never echo a variable value, never ask the owner to paste a key into chat.
 - Minors' body data and photos are visible only to the minor and their parent admins; a minor's body never goes to a try-on
   provider; body photos are served only through the authenticated proxy. No family invites until the owner says "launch".
+- Check-in selfies are read by the AI for everyone, a minor's included (the owner's decision, 13 Dec 2026).
 - Shopping queries never carry measurements. Receipts are read once and deleted.
 - Do not test throttling, SSRF or caps against production.
 
