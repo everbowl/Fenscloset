@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { requirePerson } from "@/lib/auth/current";
 import { db } from "@/lib/db";
+import { PEOPLE_ORDER } from "@/lib/people/order";
 import { resolveView, VIEW_COOKIE } from "@/lib/people/visibility";
 import { dayKey, isValidDayKey } from "@/lib/dates";
 import { getTimezone } from "@/lib/rules";
@@ -29,7 +30,7 @@ export default async function FitsPage({ searchParams }: { searchParams: Promise
   // One round for the day, the people, the looks and the owner; the closet (only needed to save a fit) rides along when the day allows it.
   const [fits, dress, people, looks, owner] = await Promise.all([
     getDay(me, view, selected), canDress(me, personId),
-    db.person.findMany({ where: { status: { not: "removed" } }, orderBy: { createdAt: "asc" }, select: { id: true, name: true } }),
+    db.person.findMany({ where: { status: { not: "removed" } }, orderBy: PEOPLE_ORDER, select: { id: true, name: true } }),
     view.kind === "person" ? listLooks(me, personId) : Promise.resolve([]),
     view.kind === "person" ? db.person.findUniqueOrThrow({ where: { id: view.personId }, select: { name: true } }) : null,
   ]);

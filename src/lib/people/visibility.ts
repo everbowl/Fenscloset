@@ -1,5 +1,6 @@
 import { cache } from "react";
 import { db } from "@/lib/db";
+import { PEOPLE_ORDER_ADMINS_FIRST } from "@/lib/people/order";
 import { VIEW_COOKIE } from "@/lib/auth/cookies";
 import type { Person } from "@/generated/prisma/client";
 
@@ -9,7 +10,7 @@ export { VIEW_COOKIE };
 
 /** Q13 A: any family member can browse any other member's closet, plus the Family closet. */
 export async function viewableClosets(viewer: Viewer): Promise<{ key: string; label: string; personId?: string }[]> {
-  const people = await db.person.findMany({ where: { status: { not: "removed" } }, orderBy: [{ role: "asc" }, { createdAt: "asc" }], select: { id: true, name: true } });
+  const people = await db.person.findMany({ where: { status: { not: "removed" } }, orderBy: PEOPLE_ORDER_ADMINS_FIRST, select: { id: true, name: true } });
   const self = people.find((p) => p.id === viewer.id);
   const others = people.filter((p) => p.id !== viewer.id);
   return [

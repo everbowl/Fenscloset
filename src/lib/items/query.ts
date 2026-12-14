@@ -1,6 +1,7 @@
 import { cache } from "react";
 import { copiesWord, countsOf } from "@/lib/items/copies";
 import { db } from "@/lib/db";
+import { PEOPLE_ORDER } from "@/lib/people/order";
 import type { ClosetView } from "@/lib/people/visibility";
 import type { LaundryStatus } from "@/generated/prisma/client";
 import { applyFilters, facetCounts, sortItems, toggleCounts, FACET_KEYS, FACET_LABEL, STATUS_OPTIONS, type ClosetFilters, type ClosetSort, type FacetKey, type Toggle, type ViewItem } from "@/lib/items/views";
@@ -93,7 +94,7 @@ export async function loadItemLists(viewerId: string): Promise<ItemLists> {
     db.tag.findMany({ where: { isArchived: false }, orderBy: { sortOrder: "asc" }, select: sel }),
     db.store.findMany({ where: { isArchived: false }, orderBy: { sortOrder: "asc" }, select: sel }),
     db.closet.findMany({ where: { isArchived: false, kind: { in: ["family", "custom"] } }, orderBy: [{ kind: "asc" }, { sortOrder: "asc" }], select: { id: true, name: true, kind: true } }),
-    db.person.findMany({ where: { status: { not: "removed" }, NOT: { id: viewerId } }, orderBy: { createdAt: "asc" }, select: sel }),
+    db.person.findMany({ where: { status: { not: "removed" }, NOT: { id: viewerId } }, orderBy: PEOPLE_ORDER, select: sel }),
   ]);
   return { ...tagLists, occasions, tags, stores, closets: closets.map((c) => ({ id: c.id, name: c.name, kind: c.kind as "family" | "custom" })), people: people.map((p) => ({ id: p.id, name: p.name.split(" ")[0] })) };
 }

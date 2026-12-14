@@ -1,11 +1,12 @@
 import { db } from "@/lib/db";
+import { PEOPLE_ORDER } from "@/lib/people/order";
 import { LIST_DEFS, type ListKind } from "@/lib/lists/registry";
 
 export class RequestError extends Error {}
 
 /** "the owner and Blake": the admins, by first name, for the line after an ask. */
 async function adminFirstNames(): Promise<string> {
-  const admins = await db.person.findMany({ where: { role: "admin", status: { not: "removed" } }, select: { name: true }, orderBy: { createdAt: "asc" } });
+  const admins = await db.person.findMany({ where: { role: "admin", status: { not: "removed" } }, select: { name: true }, orderBy: PEOPLE_ORDER });
   const names = admins.map((a) => a.name.split(" ")[0]).filter(Boolean);
   if (!names.length) return "An admin";
   if (names.length === 1) return names[0];

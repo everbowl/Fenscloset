@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import { PEOPLE_ORDER_ADMINS_FIRST } from "@/lib/people/order";
 import { destroyAllSessionsFor } from "@/lib/auth/session";
 import { hasUsablePassword, normalizeEmail } from "@/lib/auth/login";
 import { normalizePhone } from "@/lib/sms";
@@ -15,7 +16,7 @@ export async function listPeople(opts: { includeRemoved?: boolean } = {}): Promi
   const [people, pending] = await Promise.all([
     db.person.findMany({
       where: opts.includeRemoved ? {} : { status: { not: "removed" } },
-      orderBy: [{ role: "asc" }, { createdAt: "asc" }],
+      orderBy: PEOPLE_ORDER_ADMINS_FIRST,
       include: { guardians: true },
     }),
     db.inviteToken.findMany({ where: { acceptedAt: null, expiresAt: { gt: new Date() } }, select: { acceptedPersonId: true } }),
