@@ -41,7 +41,19 @@ export function parseCspReports(text: string): CspViolation[] {
   return out.filter((v) => v.directive || v.blocked);
 }
 
-/** One line per violation, for the server log. */
-export function describeViolation(v: CspViolation): string {
-  return `csp-report (${v.disposition}): ${v.directive || "?"} blocked=${v.blocked || "?"} at ${v.document || "?"}${v.source ? ` (${v.source}${v.line != null ? `:${v.line}` : ""})` : ""}`;
+/**
+ * The browser family behind a report, from its User-Agent: "Safari on iPhone", "Chrome on Windows", "Firefox on Mac".
+ * Only the family and the device class are kept; the raw header, which can be unique to one person, never reaches the log.
+ */
+export function browserFamily(userAgent: string | null | undefined): string | null {
+  if (!userAgent) return null;
+  const ua = userAgent.slice(0, 500);
+  const browser = /Edg\//.test(ua) ? "Edge" : /OPR\/|Opera/.test(ua) ? "Opera" : /Firefox\/|FxiOS\//.test(ua) ? "Firefox" : /Chrome\/|CriOS\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "another browser";
+  const device = /iPhone/.test(ua) ? "iPhone" : /iPad/.test(ua) ? "iPad" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Macintosh/.test(ua) ? "Mac" : /Linux/.test(ua) ? "Linux" : null;
+  return device ? `${browser} on ${device}` : browser;
+}
+
+/** One line per violation, for the server log; the browser family closes the line when the report came with a User-Agent. */
+export function describeViolation(v: CspViolation, browser?: string | null): string {
+  return `csp-report (${v.disposition}): ${v.directive || "?"} blocked=${v.blocked || "?"} at ${v.document || "?"}${v.source ? ` (${v.source}${v.line != null ? `:${v.line}` : ""})` : ""}${browser ? ` from ${browser}` : ""}`;
 }
