@@ -1,12 +1,13 @@
 import { cn } from "@/lib/cn";
-import type { InputHTMLAttributes, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
+import type { ComponentProps, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
 
 /* Underline inputs per the brand: no box, 1px black rule beneath, 17px text. */
 const base =
   "w-full h-11 border-0 border-b border-ink bg-transparent px-0 text-[17px] text-ink placeholder:text-graphite/70 " +
   "focus:outline-none focus:border-b-2 disabled:text-graphite";
 
-export function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElement>) {
+// ComponentProps carries ref, so a form can read a box the browser filled before React ran (the sign-in form does).
+export function Input({ className, ...props }: ComponentProps<"input">) {
   return <input className={cn(base, className)} {...props} />;
 }
 

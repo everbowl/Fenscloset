@@ -37,3 +37,27 @@ test("a wrong password and an unknown address get the same line; the right passw
   await page.getByRole("button", { name: "Log out" }).click();
   await expect(page).toHaveURL(/\/login$/);
 });
+
+test("an address typed before the page's script arrived is kept once the form comes alive, and the sign-in lands", async ({ page }) => {
+  // A quick thumb on a slow phone: the form is on screen before React runs it. Hold the page's scripts to get there every time.
+  let hold = true;
+  const held: Array<() => Promise<void>> = [];
+  await page.route(/\/_next\/static\/chunks\/.*\.js(\?.*)?$/, (route) => {
+    if (hold) held.push(() => route.continue());
+    else void route.continue();
+  });
+  await page.goto("/login", { waitUntil: "commit" });
+  await page.getByLabel("Email").fill(ADMIN_EMAIL);
+
+  // Let the scripts through, then wait until the form is alive: the Show pill answers only once React has taken the form over.
+  hold = false;
+  await Promise.all(held.map((go) => go()));
+  const show = page.getByTestId("password-show");
+  await expect.poll(async () => { await show.click(); return show.getAttribute("aria-pressed"); }, { timeout: 30_000 }).toBe("true");
+
+  // Typing the password re-renders the form. Before the fix that wrote the empty state back over the address typed early.
+  await page.getByLabel("Password").fill(ADMIN_PASSWORD);
+  await expect(page.getByLabel("Email")).toHaveValue(ADMIN_EMAIL);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page).toHaveURL(/\/today$/);
+});
