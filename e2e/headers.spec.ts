@@ -6,7 +6,7 @@ test.describe.configure({ mode: "serial" });
 test.beforeAll(() => resetAndSeed({ adminReady: true }));
 
 const EXPECTED: Record<string, RegExp> = {
-  "strict-transport-security": /max-age=\d+/,
+  "strict-transport-security": /^max-age=31536000$/,
   "x-content-type-options": /^nosniff$/,
   "x-frame-options": /^DENY$/,
   "referrer-policy": /^strict-origin-when-cross-origin$/,

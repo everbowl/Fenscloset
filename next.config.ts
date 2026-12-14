@@ -14,13 +14,14 @@ function buildId(): string {
 
 /*
  * A private family app, still: never framed, no referrer past the origin, the camera and location only for ourselves,
- * every visit over https once a browser has seen us (security items 10 and 11). HSTS starts at five minutes and is raised
- * to a year with includeSubDomains after a week with no problems; never `preload` without the owner's say-so. The full
+ * every visit over https once a browser has seen us (security items 10 and 11). HSTS is a year since 14 Dec 2026 (the
+ * owner's 9-A, after two weeks of report-only screens); no includeSubDomains, and never `preload` without the owner's
+ * say-so. The full
  * Content-Security-Policy, with a per-request nonce, is set in src/proxy.ts (report-only first); frame-ancestors stays
  * here as an enforcing header so framing is refused from day one.
  */
 const securityHeaders = [
-  { key: "Strict-Transport-Security", value: "max-age=300" },
+  { key: "Strict-Transport-Security", value: "max-age=31536000" },
   { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
