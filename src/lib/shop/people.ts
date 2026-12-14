@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import { PEOPLE_ORDER } from "@/lib/people/order";
 import type { Viewer } from "@/lib/people/visibility";
 
 export type ShopPerson = { id: string; name: string };
@@ -10,7 +11,7 @@ export type ShopPerson = { id: string; name: string };
 export async function shoppingFor(me: Viewer, forParam?: string | null): Promise<{ people: ShopPerson[]; forPersonId: string }> {
   // Three queries, not two per family member (review E F1): the people, whose parent I am, who let me shop for them.
   const [people, kids, grants] = await Promise.all([
-    db.person.findMany({ where: { status: { not: "removed" } }, orderBy: { createdAt: "asc" }, select: { id: true, name: true } }),
+    db.person.findMany({ where: { status: { not: "removed" } }, orderBy: PEOPLE_ORDER, select: { id: true, name: true } }),
     db.guardianLink.findMany({ where: { parentId: me.id }, select: { minorId: true } }),
     db.shopForGrant.findMany({ where: { shopperId: me.id }, select: { ownerId: true } }),
   ]);

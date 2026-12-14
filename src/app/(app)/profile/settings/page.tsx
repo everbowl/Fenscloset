@@ -1,6 +1,7 @@
 import { PageHeader } from "@/components/ui/page-header";
 import { requirePerson } from "@/lib/auth/current";
 import { db } from "@/lib/db";
+import { PEOPLE_ORDER } from "@/lib/people/order";
 import { getPrivacy } from "@/lib/profiles/service";
 import { SettingsEditor } from "./settings-editor";
 import { getConnection, isGoogleConfigured } from "@/lib/plans/google";
@@ -23,7 +24,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
     searchParams,
     getPrivacy(me.id),
     getConnection(me.id),
-    db.person.findMany({ where: { status: { not: "removed" }, NOT: { id: me.id } }, orderBy: { createdAt: "asc" }, select: { id: true, name: true } }),
+    db.person.findMany({ where: { status: { not: "removed" }, NOT: { id: me.id } }, orderBy: PEOPLE_ORDER, select: { id: true, name: true } }),
     calendarNeedsReconnect(me.id),
   ]);
   return (

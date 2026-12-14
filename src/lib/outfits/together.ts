@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import { PEOPLE_ORDER } from "@/lib/people/order";
 import { isMockAi, structured } from "@/lib/ai/claude";
 import { describe, loadCandidates, styleContext, type Candidate, type CandidateSet } from "@/lib/outfits/catalog";
 import { inputsFrom, OutfitError, type Board, type DayContext, type Piece } from "@/lib/outfits/engine";
@@ -27,7 +28,7 @@ const SKIPPED = { fewPieces: "Not enough clean pieces for a look.", model: "The 
 
 /** The people a viewer may put in a Together session: themselves, anyone whose closet they can see (minors only with their parents). */
 export async function togetherPeople(viewer: Viewer): Promise<{ id: string; name: string }[]> {
-  const people = await db.person.findMany({ where: { status: { not: "removed" } }, orderBy: { createdAt: "asc" }, select: { id: true, name: true, role: true, guardians: { select: { parentId: true } } } });
+  const people = await db.person.findMany({ where: { status: { not: "removed" } }, orderBy: PEOPLE_ORDER, select: { id: true, name: true, role: true, guardians: { select: { parentId: true } } } });
   return people.filter((p) => p.role !== "minor" || p.id === viewer.id || p.guardians.some((g) => g.parentId === viewer.id)).map((p) => ({ id: p.id, name: p.name.split(" ")[0] }));
 }
 
