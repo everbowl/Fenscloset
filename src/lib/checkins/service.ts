@@ -73,10 +73,9 @@ export async function saveTaps(viewer: Viewer, personId: string, date: string, a
 export async function saveSelfie(viewer: Viewer, personId: string, date: string, image: { data: Buffer; contentType: "image/jpeg" | "image/png" | "image/webp" }): Promise<CheckInView> {
   await assertCanTouch(viewer, personId);
   const scales = await getScales();
-  // A minor's face never goes to a provider (security item 8, decision C1): the selfie is kept for the family and the
-  // check-in questions are answered by tapping.
-  const who = await db.person.findUniqueOrThrow({ where: { id: personId }, select: { role: true } });
-  const answers = who.role === "minor" ? [] : await readSelfie(image, scales);
+  // Everyone's selfie is read the same way, a minor's included (the owner's decision, 13 Dec 2026); the check-in and the
+  // picture stay visible only to the person and, for a minor, their parents.
+  const answers = await readSelfie(image, scales);
   const key = newKey("checkins", personId, image.contentType);
   await putObject(key, image.data, image.contentType);
   try {
